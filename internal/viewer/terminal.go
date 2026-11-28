@@ -275,6 +275,7 @@ const (
 	keyUncropRight  byte = 0xE1 // Cmd+Opt+]      — inverse of ']'
 	keyUncropTop    byte = 0xE2 // Cmd+Opt+Shift+[ — inverse of '{'
 	keyUncropBottom byte = 0xE3 // Cmd+Opt+Shift+] — inverse of '}'
+	keyUncropAll    byte = 0xE4 // Cmd+Opt+\      — reset all four edges
 )
 
 // keyMouseAltClick is the synthetic key delivered when readSingleChar parses
@@ -559,6 +560,8 @@ func (d *DocumentViewer) readSingleChar() byte {
 							return keyUncropBottom
 						}
 						return keyUncropRight
+					case '\\':
+						return keyUncropAll
 					}
 				}
 			}

@@ -747,7 +747,7 @@ func (d *DocumentViewer) showHelp(inputChan <-chan byte) {
 	p("  Cmd+Opt+Shift+]     - Uncrop bottom edge (inverse of })")
 	p("  Cmd+Opt+[           - Uncrop left edge (inverse of [)")
 	p("  Cmd+Opt+]           - Uncrop right edge (inverse of ])")
-	p("  \\                   - Reset all crops")
+	p("  Cmd+Opt+\\           - Reset all crops")
 	p("  d                   - Show debug info")
 	p("  S                   - Open in Skim")
 	p("  P                   - Open in Preview")

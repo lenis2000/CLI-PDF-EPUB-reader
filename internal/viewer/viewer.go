@@ -1358,7 +1358,7 @@ func (d *DocumentViewer) handleInput(c byte) int {
 		d.cropLeft = max(d.cropLeft-0.02, 0)
 	case keyUncropRight: // cmd+opt+] — restore right edge (inverse of ']')
 		d.cropRight = max(d.cropRight-0.02, 0)
-	case '\\': // backslash — reset all crops
+	case keyUncropAll: // cmd+opt+\ — reset all crops; plain '\' is vim's leader, too easy to hit
 		d.cropTop, d.cropBottom, d.cropLeft, d.cropRight = 0, 0, 0, 0
 	case 27: // ESC key (arrow keys handled in readSingleChar)
 		// Do nothing for plain ESC

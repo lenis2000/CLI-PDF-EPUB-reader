@@ -171,6 +171,7 @@ func TestHistoryKeys(t *testing.T) {
 		{"down arrow", "\x1b[B", keyArrowNext},
 		{"right arrow", "\x1b[C", keyArrowNext},
 		{"shift+left arrow", "\x1b[1;2D", 'K'},
+		{"cmd+opt+backslash", "\x1b[92;11u", keyUncropAll},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
