@@ -353,6 +353,20 @@ func superSampleFactor(termType string, targetW, targetH int) float64 {
 	return ss
 }
 
+// clampDPI bounds a render DPI. Kitty-protocol terminals get no ceiling:
+// superSampleFactor already caps the pixel count, and the render size follows
+// the zoomed cell box, so a fixed DPI ceiling only stops zoom from enlarging the
+// page once a large cell size pushes the fit DPI up to it.
+func clampDPI(dpi float64, termType string, superSample float64) float64 {
+	if dpi < 36 {
+		dpi = 36
+	}
+	if termType != "kitty" {
+		dpi = min(dpi, 100*superSample)
+	}
+	return dpi
+}
+
 // imageSuperSample caps the factor to the detail a standalone image file
 // actually holds: scaling a photo past its own resolution burns pixels without
 // adding sharpness, and scaleImage samples nearest-neighbour.
@@ -461,17 +475,7 @@ func (d *DocumentViewer) savePageAsImage(pageNum, termWidth, termHeight int, ter
 		dpi *= superSample
 
 		// Clamp DPI to reasonable range
-		if dpi < 36 {
-			dpi = 36
-		}
-		maxDPI := 300.0
-		if termType != "kitty" {
-			maxDPI = 100.0
-		}
-		maxDPI *= superSample
-		if dpi > maxDPI {
-			dpi = maxDPI
-		}
+		dpi = clampDPI(dpi, termType, superSample)
 
 		// Render at calculated DPI - no resizing needed
 		var err error
@@ -502,11 +506,15 @@ func (d *DocumentViewer) savePageAsImage(pageNum, termWidth, termHeight int, ter
 	// Divide the supersample factor back out so the cell footprint stays logical
 	// (the image has superSample x more pixels than its on-screen cell area).
 	actualLines := int(float64(actualHeight)/pixelsPerLine/superSample) + 1
+	widthScale := 1.0
 	if actualLines > termHeight {
+		// The terminal fills the whole cols x rows box, so a page clipped to
+		// termHeight rows needs its columns cut by the same ratio to keep its shape.
+		widthScale = float64(termHeight) / float64(actualLines)
 		actualLines = termHeight
 	}
 
-	imageWidthInChars := int(float64(actualWidth)/pixelsPerChar/superSample) + 1
+	imageWidthInChars := int(float64(actualWidth)/pixelsPerChar/superSample*widthScale) + 1
 
 	// Per-signature filename in the shared persistent cache dir. Write via
 	// tmp+rename so a concurrent viewer process rendering the same signature
@@ -619,17 +627,7 @@ func (d *DocumentViewer) renderPageToImage(pageNum, termWidth, termHeight int, t
 		}
 		dpi *= superSample
 
-		if dpi < 36 {
-			dpi = 36
-		}
-		maxDPI := 300.0
-		if termType != "kitty" {
-			maxDPI = 100.0
-		}
-		maxDPI *= superSample
-		if dpi > maxDPI {
-			dpi = maxDPI
-		}
+		dpi = clampDPI(dpi, termType, superSample)
 
 		var err error
 		img, err = d.doc.ImageDPI(pageNum, dpi)
@@ -837,17 +835,7 @@ func (d *DocumentViewer) halfPageDPI(pageWidthAt72, pageHeightAt72 float64, term
 
 	dpi := targetFullPixels / pageHeightAt72 * 72.0 * superSample
 
-	if dpi < 36 {
-		dpi = 36
-	}
-	maxDPI := 300.0
-	if termType != "kitty" {
-		maxDPI = 100.0
-	}
-	maxDPI *= superSample
-	if dpi > maxDPI {
-		dpi = maxDPI
-	}
+	dpi = clampDPI(dpi, termType, superSample)
 	return dpi, superSample
 }
 
